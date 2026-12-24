@@ -13,11 +13,11 @@ const menuItems = [
         "link": "member-projects",
         "icon": <FolderKanban size={15} />
     },
-    {
-        "title": "Tasks",
-        "link": "member-tasks",
-        "icon": <ListChecks size={15} />
-    },
+    // {
+    //     "title": "Tasks",
+    //     "link": "member-tasks",
+    //     "icon": <ListChecks size={15} />
+    // },
     {
         "title": "Reports",
         "link": "member-reports",
@@ -70,7 +70,7 @@ const MemberSidebar = () => {
                                   data={{
                                     title: 'Logout',
                                     icon: <LogOut size={15} />,
-                                    link: '/',
+                                    link: '/logout',
                                   }}
                                 />
                               </div>
