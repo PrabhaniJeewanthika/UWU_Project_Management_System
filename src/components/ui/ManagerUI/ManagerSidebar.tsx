@@ -23,11 +23,11 @@ const menuItems = [
     link: "projects",
     icon: <SquareChartGantt size={15} />
   },
-  {
-    title: "Tasks",
-    link: "tasks",
-    icon: <LayoutList size={15} />
-  },
+  // {
+  //   title: "Tasks",
+  //   link: "tasks",
+  //   icon: <LayoutList size={15} />
+  // },
   {
     title: "Reports",
     link: "reports",
@@ -96,8 +96,7 @@ const SidebarItem = ({ data }: any) => {
 
   const onNavLinkClicked = () => {
     if (data.title === "Logout") {
-      localStorage.removeItem("user"); // Clear session
-      navigate("/"); // Redirect to StartPage
+      navigate("/logout"); // Clears the session, then redirects to StartPage
     } else {
       navigate(data.link);
     }
