@@ -12,17 +12,25 @@
 ![PHP](https://img.shields.io/badge/PHP_REST_API-777BB4?logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
 
-[Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Getting started](#getting-started) · [My contribution](#my-contribution)
+[Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Problems solved](#problems-solved) · [My contribution](#my-contribution) · [Getting started](#getting-started)
 
 </div>
 
-![Manager dashboard with project statistics and a kanban board](docs/screenshots/manager-dashboard.png)
+![Demo: choosing a role, managing a project, dragging a task to In Progress, scheduling meetings, and assigning supervisors](docs/screenshots/demo.gif)
+
+| | |
+|---|---|
+| **What it is** | A full-stack university group project with three user roles |
+| **My role** | Frontend developer: project setup, routing, layouts and the first manager pages |
+| **Team** | 4 developers |
+| **Built with** | React, TypeScript, Tailwind CSS, PHP, MySQL |
+| **Status** | Runs locally with its API; no public demo yet |
 
 ## About
 
 Student project groups at Uva Wellassa University involve three kinds of people: students doing the work, a student project manager leading the group, and a coordinator overseeing every group. This system gives each of them their own workspace on top of the same data, so tasks, meetings, notices, supervisors and reports stay in one place.
 
-This repository contains the **React frontend**. It talks to a separate PHP and MySQL REST API.
+This repository contains the **React frontend**. The PHP and MySQL REST API is in a separate private repository, because it is connected to university data. I can show it on request.
 
 ## Features
 
@@ -40,17 +48,19 @@ This repository contains the **React frontend**. It talks to a separate PHP and 
 - Drag-and-drop kanban board (To Do, In Progress, Done)
 - Month, week, day and agenda calendar views
 - Profile editing with image upload
-- Registration restricted to university email addresses
+- Registration limited to university email domains
 
 ## Screenshots
 
 All names and projects shown are demo data.
 
-| Project details and kanban board | Calendar |
+| Manager dashboard | Project details |
 |---|---|
-| ![Project page with members, supervisor and tasks](docs/screenshots/manager-project.png) | ![Calendar with scheduled meetings](docs/screenshots/manager-calendar.png) |
-| **Member dashboard** | **Supervisor assignment** |
-| ![Member dashboard with completion progress](docs/screenshots/member-dashboard.png) | ![Coordinator assigning supervisors to projects](docs/screenshots/coordinator-projects.png) |
+| ![Manager dashboard with project statistics and a kanban board](docs/screenshots/manager-dashboard.png) | ![Project page with members, supervisor and tasks](docs/screenshots/manager-project.png) |
+| **Calendar** | **Member dashboard** |
+| ![Calendar with scheduled meetings](docs/screenshots/manager-calendar.png) | ![Member dashboard with completion progress](docs/screenshots/member-dashboard.png) |
+| **Supervisor assignment** | |
+| ![Coordinator assigning supervisors to projects](docs/screenshots/coordinator-projects.png) | |
 
 ## Architecture
 
@@ -91,9 +101,39 @@ src/
 └── lib/                   API helpers
 ```
 
+## Problems solved
+
+| Problem | Cause | Fix |
+|---|---|---|
+| New projects lost their end date | The date was bound as an integer in a prepared statement | Corrected the parameter types in the PHP model |
+| Users stayed signed in on the server after logging out | The logout endpoint was empty | The app now calls a logout endpoint that ends the session and clears the cookies |
+| PDF report links broke when the API moved | The folder path was hardcoded | The link is now built from the address the API is served from |
+| Passwords and keys were in the backend source | Settings were written directly in the code | Moved them to environment settings, with the coordinator password stored as a hash |
+
+## My contribution
+
+I'm **[Prabhani Jeewanthika](https://github.com/PrabhaniJeewanthika)**. I started this repository and worked mainly on the frontend:
+
+- Set up the initial project, page routing and role-based structure
+- Built the first manager, member and coordinator layouts, with the sidebar and header
+- Built the first versions of the manager dashboard, project list, project details, task and profile pages
+- Created the first kanban board and calendar components
+- Configured the original GitHub Actions deployment to Azure Static Web Apps (since replaced by Netlify)
+- Later connected the remaining pages to the API and fixed the problems listed above
+
+The [commit history](https://github.com/PrabhaniJeewanthika/UWU_Project_Management_System/commits/main) shows the work in detail.
+
+### Team
+
+This was a group project, built together with:
+
+- **[Gehan Liyanage](https://github.com/GehanLiyanage2002)**: API integration, authentication, and manager, member and coordinator pages
+- **[Ayesha Senevirathne](https://github.com/AyeshaSenevirathne)**: supervisor, notice and profile pages
+- **[akakanishka](https://github.com/akakanishka)**: early coordinator login and dashboard pages
+
 ## Getting started
 
-**You need:** Node.js 20 or newer, and the PHP backend running with its MySQL database.
+**You need:** Node.js 20 or newer. The pages load without the API, but signing in needs the private PHP backend and its MySQL database.
 
 ```bash
 git clone https://github.com/PrabhaniJeewanthika/UWU_Project_Management_System.git
@@ -118,29 +158,10 @@ VITE_BASE_URL=http://localhost:8080
 
 For production, set `VITE_BASE_URL` in the build environment.
 
-## My contribution
-
-I'm **[Prabhani Jeewanthika](https://github.com/PrabhaniJeewanthika)**. I started this repository and worked mainly on the frontend:
-
-- Set up the initial project, page routing and role-based structure
-- Built the first manager, member and coordinator layouts, with the sidebar and header
-- Built the first versions of the manager dashboard, project list, project details, task and profile pages
-- Created the first kanban board and calendar components
-- Configured the original GitHub Actions deployment to Azure Static Web Apps (since replaced by Netlify)
-
-The [commit history](https://github.com/PrabhaniJeewanthika/UWU_Project_Management_System/commits/main) shows the work in detail.
-
-### Team
-
-This was a group project, built together with:
-
-- **[Gehan Liyanage](https://github.com/GehanLiyanage2002)**: API integration, authentication, and manager, member and coordinator pages
-- **[Ayesha Senevirathne](https://github.com/AyeshaSenevirathne)**: supervisor, notice and profile pages
-- **[akakanishka](https://github.com/akakanishka)**: early coordinator login and dashboard pages
-
 ## Roadmap
 
 - [ ] Password reset by email
 - [ ] Live data on the coordinator report and profile pages
+- [ ] Email verification at registration
 - [ ] Automated tests
 - [ ] Responsive layout for mobile screens
