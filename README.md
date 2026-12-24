@@ -30,7 +30,7 @@
 
 Student project groups at Uva Wellassa University involve three kinds of people: students doing the work, a student project manager leading the group, and a coordinator overseeing every group. This system gives each of them their own workspace on top of the same data, so tasks, meetings, notices, supervisors and reports stay in one place.
 
-This repository contains the **React frontend**. The PHP and MySQL REST API is in a separate private repository, because it is connected to university data. I can show it on request.
+This repository contains the **React frontend**. The PHP and MySQL REST API is in a separate private repository, which I can show on request.
 
 ## Features
 
