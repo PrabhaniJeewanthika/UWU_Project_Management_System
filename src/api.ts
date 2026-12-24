@@ -1,6 +1,6 @@
 import axios from 'axios';
 
 export default axios.create({
-  baseURL: 'http://localhost/uwu_pms_backend/api/',
+  baseURL: `${import.meta.env.VITE_BASE_URL}/api/`,
   headers: { 'Content-Type': 'application/json' }
 });
