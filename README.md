@@ -76,7 +76,7 @@ flowchart LR
 | Routing and forms | React Router 7, React Hook Form |
 | Interaction | FullCalendar, @hello-pangea/dnd, Framer Motion |
 | Backend (separate) | PHP 8, MySQL, JWT and PHP sessions, Dompdf |
-| Build and deployment | Vite 6, GitHub Actions, Netlify |
+| Build and deployment | Vite 6, Netlify |
 
 ### Project structure
 
@@ -126,7 +126,7 @@ I'm **[Prabhani Jeewanthika](https://github.com/PrabhaniJeewanthika)**. I starte
 - Built the first manager, member and coordinator layouts, with the sidebar and header
 - Built the first versions of the manager dashboard, project list, project details, task and profile pages
 - Created the first kanban board and calendar components
-- Configured the GitHub Actions deployment to Azure Static Web Apps
+- Configured the original GitHub Actions deployment to Azure Static Web Apps (since replaced by Netlify)
 
 The [commit history](https://github.com/PrabhaniJeewanthika/UWU_Project_Management_System/commits/main) shows the work in detail.
 
