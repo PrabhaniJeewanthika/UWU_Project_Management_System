@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>UWU Project Management System</title>
+  <rect width="64" height="64" rx="14" fill="#0e7490"/>
+  <!-- Graduation cap: university -->
+  <path d="M32 7 58 18 32 29 6 18z" fill="#fff"/>
+  <path d="M54 19.5V31" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+  <!-- Kanban columns: project tasks -->
+  <rect x="12" y="34" width="11" height="22" rx="3" fill="#fbbf24"/>
+  <rect x="26.5" y="34" width="11" height="15" rx="3" fill="#fff"/>
+  <rect x="41" y="34" width="11" height="18" rx="3" fill="#4ade80"/>
+</svg>
