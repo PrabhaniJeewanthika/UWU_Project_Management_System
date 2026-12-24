@@ -81,7 +81,7 @@ const CoordinatorSidebar = () => {
               data={{
                 title: 'Logout',
                 icon: <LogOut size={15} />,
-                link: 'logout'
+                link: '/logout'
               }}
             />
           </div>

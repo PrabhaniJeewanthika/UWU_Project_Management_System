@@ -8,6 +8,11 @@ const LogoutPage = () => {
     const location = useLocation();
 
     useEffect(() => {
+        // End the backend session (PHP session + JWT cookie) as well
+        fetch(`${import.meta.env.VITE_BASE_URL}/api/logout.php`, {
+            method: 'POST',
+            credentials: 'include',
+        }).catch((err) => console.error('Logout request failed:', err));
 
         localStorage.removeItem('user');
         localStorage.removeItem('token');

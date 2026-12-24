@@ -1,230 +1,282 @@
-import React, { useState } from 'react';
-import FullCalendar from '@fullcalendar/react';
-import dayGridPlugin from '@fullcalendar/daygrid';
-import listPlugin from '@fullcalendar/list';
-import interactionPlugin from '@fullcalendar/interaction';
-import dayjs from 'dayjs';
-import { CalendarDays } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import FullCalendar from "@fullcalendar/react";
+import dayGridPlugin from "@fullcalendar/daygrid";
+import listPlugin from "@fullcalendar/list";
+import interactionPlugin from "@fullcalendar/interaction";
+import dayjs from "dayjs";
+import { CalendarDays, Loader2, X, ExternalLink } from "lucide-react";
+import { getAuth } from "../../../lib/api";
 
 type EventType = {
-    id: string;
-    title: string;
-    date: string;
-    time?: string;
-    description?: string;
-    link?: string;
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  description: string;
+  link: string;
+};
+
+// Modal Component for Event Details (Read-only)
+const EventModal: React.FC<{
+  event: EventType | null;
+  isOpen: boolean;
+  onClose: () => void;
+}> = ({ event, isOpen, onClose }) => {
+  if (!isOpen || !event) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg p-6 w-96 max-w-90vw">
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-xl font-bold">Event Details</h2>
+          <button
+            onClick={onClose}
+            className="text-gray-500 hover:text-gray-700"
+          >
+            <X size={24} />
+          </button>
+        </div>
+
+        <div className="space-y-3">
+          <div>
+            <h3 className="font-semibold text-lg">{event.title}</h3>
+          </div>
+
+          <div>
+            <span className="font-medium">Date: </span>
+            <span>{dayjs(event.date).format("MMMM D, YYYY")}</span>
+          </div>
+
+          {event.time && (
+            <div>
+              <span className="font-medium">Time: </span>
+              <span>
+                {dayjs(`${event.date}T${event.time}`).format("hh:mm A")}
+              </span>
+            </div>
+          )}
+
+          {event.description && (
+            <div>
+              <span className="font-medium">Description: </span>
+              <p className="text-gray-700 mt-1">{event.description}</p>
+            </div>
+          )}
+
+          {event.link && (
+            <div>
+              <span className="font-medium">Meeting Link: </span>
+              <a
+                href={event.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-cyan-600 hover:underline flex items-center gap-1"
+              >
+                Join Meeting <ExternalLink size={14} />
+              </a>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 };
 
 const CoordinatorCalendarPage: React.FC = () => {
-    const [events, setEvents] = useState<EventType[]>([
-        {
-            id: '1',
-            title: 'Zoom Project Meeting',
-            date: '2025-06-02',
-            time: '10:00',
-            description: 'Discuss Sprint 4',
-            link: 'https://zoom.us/my/project-meeting',
-        },
-        {
-            id: '2',
-            title: 'Task Deadline: UI Components',
-            date: '2025-06-03',
-            time: '23:59',
-        },
-        {
-            id: '3',
-            title: 'Client Review Call',
-            date: '2025-06-03',
-            time: '15:00',
-            link: 'https://meet.google.com/xyz-client-review',
-        },
-        {
-            id: '4',
-            title: 'Daily Standup',
-            date: '2025-06-03',
-            time: '09:00',
-        },
-        {
-            id: '5',
-            title: 'Design Review',
-            date: '2025-06-03',
-            time: '14:00',
-        },
-        {
-            id: '6',
-            title: 'Team Lunch',
-            date: '2025-06-03',
-            time: '12:00',
-        },
-    ]);
+  const [events, setEvents] = useState<EventType[]>([]);
+  const [selectedDate, setSelectedDate] = useState<string>("");
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string>("");
+  const [selectedEvent, setSelectedEvent] = useState<EventType | null>(null);
+  const [showModal, setShowModal] = useState(false);
 
-    const [selectedDate, setSelectedDate] = useState<string>('');
-    const [newEvent, setNewEvent] = useState<EventType>({
-        id: '',
-        title: '',
-        date: '',
-        time: '',
-        description: '',
-        link: '',
-    });
+  // Fetch events from API
+  useEffect(() => {
+    let alive = true;
 
-    const handleDateClick = (arg: any) => {
-        setSelectedDate(arg.dateStr);
-    };
+    const fetchEvents = async () => {
+      setLoading(true);
+      setErr("");
 
-    const eventsOnDate = events.filter((e) => e.date === selectedDate);
+      try {
+        const auth = getAuth();
+        const res = await fetch(
+          `${
+            import.meta.env.VITE_BASE_URL
+          }/api/coordinator/events/event.php?action=list`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              ...(auth?.token ? { Authorization: `Bearer ${auth.token}` } : {}),
+            },
+            credentials: "include",
+          }
+        );
 
-    const handleAddEvent = () => {
-        if (newEvent.id) {
-            setEvents((prev) => [
-                ...prev.filter((e) => e.id !== newEvent.id),
-                { ...newEvent }
-            ]);
-        } else {
-            const id = Date.now().toString();
-            setEvents((prev) => [...prev, { ...newEvent, id }]);
+        const text = await res.text();
+        let data: any;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          console.error("Non-JSON from events API:\n", text);
+          throw new Error("API did not return JSON");
         }
 
-        setNewEvent({ id: '', title: '', date: '', time: '', description: '', link: '' });
+        if (!alive) return;
+
+        if (data?.events) {
+          const fetchedEvents: EventType[] = data.events.map((item: any) => ({
+            id: String(item.id),
+            title: item.title || "",
+            date: item.date || "",
+            time: item.time ? item.time.slice(0, 5) : "",
+            description: item.description || "",
+            link: item.meet_link || "",
+          }));
+          setEvents(fetchedEvents);
+        } else {
+          setErr(data?.message || "Failed to load events");
+        }
+      } catch (e: any) {
+        console.error("Fetch events error:", e);
+        if (alive) setErr("Server error while loading events.");
+      } finally {
+        if (alive) setLoading(false);
+      }
     };
 
-    const handleDelete = (id: string) => {
-        setEvents(events.filter((e) => e.id !== id));
+    fetchEvents();
+    return () => {
+      alive = false;
     };
+  }, []);
 
-    const handleEdit = (event: EventType) => {
-        setNewEvent(event);
-    };
+  const handleDateClick = (arg: any) => {
+    setSelectedDate(arg.dateStr);
+  };
 
-    return (
-        <div className='flex flex-col gap-6 pb-4'>
-            <div className='flex flex-col'>
-                <div className='font-bold text-3xl flex gap-2 items-center'>
-                    <CalendarDays size={30} />
-                    Calendar
-                </div>
-                <div className='text-xs text-gray-600'>View meetings and schedule new events</div>
-            </div>
+  const handleEventClick = (arg: any) => {
+    const eventId = arg.event.id;
+    const event = events.find((e) => e.id === eventId);
 
-            <div className='flex border rounded-md overflow-hidden'>
-                <div className='w-2/3 p-4 bg-white'>
-                    <FullCalendar
-                        plugins={[dayGridPlugin, interactionPlugin, listPlugin]}
-                        initialView="dayGridMonth"
-                        dateClick={handleDateClick}
-                        events={events.map((e) => ({
-                            id: e.id,
-                            title: e.title,
-                            date: e.date,
-                        }))}
-                        eventContent={(arg) => (
-                            <div className="flex items-center text-xs">
-                                <span>{arg.event.title}</span>
-                            </div>
-                        )}
-                        dayMaxEvents={3}
-                        headerToolbar={{
-                            left: 'today prev,next',
-                            center: 'title',
-                            right: 'dayGridMonth,dayGridWeek,dayGridDay,listWeek'
-                        }}
-                        buttonText={{
-                            today: 'Today',
-                            next: 'Next',
-                            prev: 'Back',
-                            month: 'Month',
-                            week: 'Week',
-                            day: 'Day',
-                            list: 'Agenda',
-                        }}
-                        dayHeaderContent={(arg) => (
-                            <span className="font-bold text-gray-800">{arg.text}</span>
-                        )}
-                    />
-                </div>
+    if (event) {
+      setSelectedEvent(event);
+      setShowModal(true);
+    }
+  };
 
-                <div className='w-1/3 p-4 border-l bg-gray-50'>
-                    <h2 className='text-xl font-bold mb-2'>Events - {selectedDate || ''}</h2>
+  const eventsOnDate = events.filter((e) => e.date === selectedDate);
 
-                    {eventsOnDate.length > 0 ? (
-                        eventsOnDate.map((event) => (
-                            <div key={event.id} className='p-2 mb-2 border rounded-md shadow-sm bg-white text-sm'>
-                                <h3 className='font-semibold'>{event.title}</h3>
-                                {event.time && (
-                                    <p className='text-xs text-gray-700'>
-                                        🕒 {dayjs(`${event.date}T${event.time}`).format('hh:mm A')}
-                                    </p>
-                                )}
-                                {event.description && <p className='text-xs'>{event.description}</p>}
-                                {event.link && (
-                                    <a
-                                        href={event.link}
-                                        target='_blank'
-                                        rel='noopener noreferrer'
-                                        className='text-cyan-600 text-xs hover:underline'
-                                    >
-                                        Join Meeting
-                                    </a>
-                                )}
-                                <div className='mt-2 flex gap-2 items-center'>
-                                    <button onClick={() => handleEdit(event)} className='text-[10px] text-yellow-600'>
-                                        Edit
-                                    </button>
-                                    <button onClick={() => handleDelete(event.id)} className='text-[10px] text-red-500'>
-                                        Delete
-                                    </button>
-                                </div>
-                            </div>
-                        ))
-                    ) : (
-                        <p className='text-sm text-gray-500'>No events for this date.</p>
-                    )}
-
-                    <div className='border-t mt-4 pt-4'>
-                        <h3 className='font-semibold mb-2'>Schedule New Event</h3>
-                        <input
-                            type='text'
-                            placeholder='Title'
-                            value={newEvent.title}
-                            onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
-                            className='w-full mb-2 border px-2 py-1 rounded'
-                        />
-                        <input
-                            type='date'
-                            value={newEvent.date}
-                            onChange={(e) => setNewEvent({ ...newEvent, date: e.target.value })}
-                            className='w-full mb-2 border px-2 py-1 rounded'
-                        />
-                        <input
-                            type='time'
-                            value={newEvent.time}
-                            onChange={(e) => setNewEvent({ ...newEvent, time: e.target.value })}
-                            className='w-full mb-2 border px-2 py-1 rounded'
-                        />
-                        <input
-                            type='text'
-                            placeholder='Meeting Link'
-                            value={newEvent.link}
-                            onChange={(e) => setNewEvent({ ...newEvent, link: e.target.value })}
-                            className='w-full mb-2 border px-2 py-1 rounded'
-                        />
-                        <textarea
-                            placeholder='Description'
-                            value={newEvent.description}
-                            onChange={(e) => setNewEvent({ ...newEvent, description: e.target.value })}
-                            className='w-full mb-2 border px-2 py-1 rounded'
-                        />
-                        <button
-                            onClick={handleAddEvent}
-                            className='bg-cyan-500 text-white px-4 py-1 rounded text-sm hover:bg-cyan-600'
-                        >
-                            {newEvent.id ? 'Update Event' : 'Add Event'}
-                        </button>
-                    </div>
-                </div>
-            </div>
+  return (
+    <div className="flex flex-col gap-6 pb-4">
+      <div className="flex flex-col">
+        <div className="font-bold text-3xl flex gap-2 items-center">
+          <CalendarDays size={30} />
+          Calendar
         </div>
-    );
+        <div className="text-xs text-gray-600">
+          View meetings and scheduled events
+        </div>
+      </div>
+
+      {/* Error Display */}
+      {err && (
+        <div className="text-sm text-red-600 border border-red-300 rounded p-2">
+          {err}
+        </div>
+      )}
+
+      {/* Loading State */}
+      {loading && (
+        <div className="flex items-center justify-center p-4 bg-white border rounded-md">
+          <Loader2 className="animate-spin mr-2" size={24} />
+          <span>Loading events...</span>
+        </div>
+      )}
+
+      {/* Calendar and Sidebar */}
+      {!loading && (
+        <div className="flex border rounded-md overflow-hidden">
+          <div className="w-full p-4 bg-white">
+            <FullCalendar
+              plugins={[dayGridPlugin, interactionPlugin, listPlugin]}
+              initialView="dayGridMonth"
+              dateClick={handleDateClick}
+              eventClick={handleEventClick}
+              events={events.map((e) => ({
+                id: e.id,
+                title: e.title,
+                date: e.date,
+              }))}
+              eventContent={(arg) => (
+                <div className="flex items-center text-xs cursor-pointer">
+                  <span>{arg.event.title}</span>
+                </div>
+              )}
+              dayMaxEvents={3}
+              headerToolbar={{
+                left: "today prev,next",
+                center: "title",
+                right: "dayGridMonth,dayGridWeek,dayGridDay,listWeek",
+              }}
+              buttonText={{
+                today: "Today",
+                next: "Next",
+                prev: "Back",
+                month: "Month",
+                week: "Week",
+                day: "Day",
+                list: "Agenda",
+              }}
+              dayHeaderContent={(arg) => (
+                <span className="font-bold text-gray-800">{arg.text}</span>
+              )}
+            />
+          </div>
+
+          {eventsOnDate.length > 0 ? (
+            eventsOnDate.map((event) => (
+              <div
+                key={event.id}
+                className="p-2 mb-2 border rounded-md shadow-sm bg-white text-sm cursor-pointer hover:bg-gray-50"
+                onClick={() => {
+                  setSelectedEvent(event);
+                  setShowModal(true);
+                }}
+              >
+                <h3 className="font-semibold">{event.title}</h3>
+                {event.time && (
+                  <p className="text-xs text-gray-700">
+                    🕒 {dayjs(`${event.date}T${event.time}`).format("hh:mm A")}
+                  </p>
+                )}
+                {event.description && (
+                  <p className="text-xs text-gray-600">{event.description}</p>
+                )}
+                {event.link && (
+                  <div className="mt-1">
+                    <span className="text-cyan-600 text-xs">
+                      📞 Meeting Available
+                    </span>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <></>
+          )}
+        </div>
+      )}
+
+      {/* Event Details Modal */}
+      <EventModal
+        event={selectedEvent}
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+      />
+    </div>
+  );
 };
 
 export default CoordinatorCalendarPage;
