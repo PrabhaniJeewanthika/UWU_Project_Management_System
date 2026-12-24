@@ -40,7 +40,7 @@ import MemberNoticePage from './components/pages/MemberPages/MemberNoticePage';
 // Coordinator Pages
 import CoordinatorDashboardPage from './components/pages/CoordinatorPages/CoordinatorDashboard';
 import CoordinatorProjectListPage from './components/pages/CoordinatorPages/CoordinatorProjectList';
-import SupervisorPage from './components/pages/PublicPages/SupervisorPage';
+import SupervisorPage from './components/pages/CoordinatorPages/SupervisorPage';
 import CoordinatorNoticePage from './components/pages/CoordinatorPages/CoordinatorNoticePage';
 import CoordinatorReportHomePage from './components/pages/CoordinatorPages/CoordinatorReportPage';
 import CoordinatorCalendarPage from './components/pages/CoordinatorPages/CoordinatorCalendarPage';
