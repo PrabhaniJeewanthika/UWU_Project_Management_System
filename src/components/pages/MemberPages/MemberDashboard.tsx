@@ -135,7 +135,7 @@ const ManagerDashboard: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-          <FolderKanban size={22} /> Manager Dashboard
+          <FolderKanban size={22} /> Member Dashboard
         </div>
         <div className="flex gap-2">
           <button onClick={refreshAll} className="px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-xl transition flex items-center gap-2" title="Refresh">
