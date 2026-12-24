@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   Box,
-  Button as CButton, // avoid name clash with your custom Button if needed
+  Button as CButton,
   Heading,
   Input,
   Textarea,
@@ -24,7 +24,7 @@ type FormData = {
   name: string;
   email: string;
   password: string;
-  academicYear: string;   // frontend field
+  academicYear: string;
   bio: string;
   profileImage: FileList;
 };
@@ -32,7 +32,7 @@ type FormData = {
 const academicYears = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
 
 const ManagerProfilePage: React.FC = () => {
-  const { register, handleSubmit, watch, getValues, reset, setValue } = useForm<FormData>({
+  const { register, handleSubmit, watch, getValues, reset } = useForm<FormData>({
     defaultValues: {
       name: '',
       email: '',
@@ -48,7 +48,7 @@ const ManagerProfilePage: React.FC = () => {
   const [err, setErr] = useState<string>('');
   const profileImage = watch('profileImage');
 
-  // Local-only preview (backend doesn’t accept images here)
+  // Local preview of selected image
   useEffect(() => {
     if (profileImage && profileImage.length > 0) {
       const file = profileImage[0];
@@ -58,7 +58,7 @@ const ManagerProfilePage: React.FC = () => {
     }
   }, [profileImage]);
 
-  // ---- Load current profile from backend ----
+  // Load current profile
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -79,13 +79,16 @@ const ManagerProfilePage: React.FC = () => {
         );
         const text = await res.text();
         let data: any;
-        try { data = JSON.parse(text); } catch { throw new Error('API did not return JSON'); }
+        try {
+          data = JSON.parse(text);
+        } catch {
+          throw new Error('API did not return JSON');
+        }
         if (!res.ok || !data?.success) throw new Error(data?.message || `Load failed (HTTP ${res.status})`);
 
         const p = data.profile || {};
         if (!alive) return;
 
-        // map backend -> form fields
         reset({
           name: p.name || '',
           email: p.email || '',
@@ -94,24 +97,30 @@ const ManagerProfilePage: React.FC = () => {
           bio: p.bio || '',
         });
 
-        // optional: set avatar fallback deterministic by user id/email
-        if (p.email) setImagePreview(`https://i.pravatar.cc/300?u=${encodeURIComponent(p.email)}`);
+        if (p.profile_image) {
+          setImagePreview(p.profile_image);
+        } else if (p.email) {
+          setImagePreview(`https://i.pravatar.cc/300?u=${encodeURIComponent(p.email)}`);
+        }
       } catch (e: any) {
         if (alive) setErr(e?.message || 'Failed to load profile');
       } finally {
         if (alive) setLoading(false);
       }
     })();
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, [reset]);
 
-  // ---- Submit update to backend ----
+  // Submit update
   const onSubmit = async (data: FormData) => {
     try {
       setSaving(true);
       setErr('');
-
       const auth = getAuth();
+
+      // ---- 1) Update text fields ----
       const res = await fetch(
         `${import.meta.env.VITE_BASE_URL}/api/profile.php?action=update`,
         {
@@ -125,17 +134,56 @@ const ManagerProfilePage: React.FC = () => {
             name: data.name || null,
             email: data.email || null,
             password: data.password || null,
-            academic_year: data.academicYear || null, // backend expects academic_year
+            academic_year: data.academicYear || null,
             bio: data.bio || null,
           }),
         }
       );
       const text = await res.text();
       let result: any;
-      try { result = JSON.parse(text); } catch { throw new Error('API did not return JSON'); }
-      if (!res.ok || !result?.success) throw new Error(result?.message || `Update failed (HTTP ${res.status})`);
+      try {
+        result = JSON.parse(text);
+      } catch {
+        throw new Error('API did not return JSON');
+      }
+      if (!res.ok || !result?.success) {
+        throw new Error(result?.message || `Update failed (HTTP ${res.status})`);
+      }
 
-      // Refresh form with returned profile
+      // ---- 2) Upload image if selected ----
+      if (data.profileImage && data.profileImage.length > 0) {
+        const formData = new FormData();
+        formData.append('profile_image', data.profileImage[0]); // must match backend key
+
+        const imgRes = await fetch(
+          `${import.meta.env.VITE_BASE_URL}/api/profile.php?action=upload-image`,
+          {
+            method: 'POST',
+            headers: {
+              ...(auth?.token ? { Authorization: `Bearer ${auth.token}` } : {}),
+            },
+            credentials: 'include',
+            body: formData,
+          }
+        );
+
+        const imgText = await imgRes.text();
+        let imgResult: any;
+        try {
+          imgResult = JSON.parse(imgText);
+        } catch {
+          throw new Error('Image API did not return JSON');
+        }
+        if (!imgRes.ok || !imgResult?.success) {
+          throw new Error(imgResult?.message || 'Failed to upload image');
+        }
+
+        if (imgResult.profile_image_url) {
+          setImagePreview(imgResult.profile_image_url);
+        }
+      }
+
+      // ✅ Reset form with latest profile data
       const p = result.profile || {};
       reset({
         name: p.name || '',
@@ -145,7 +193,6 @@ const ManagerProfilePage: React.FC = () => {
         bio: p.bio || '',
       });
 
-      // keep preview as-is; server doesn’t change it
       alert('Profile updated successfully.');
     } catch (e: any) {
       setErr(e?.message || 'Server error while updating profile.');
@@ -166,14 +213,17 @@ const ManagerProfilePage: React.FC = () => {
         </div>
       </div>
 
-      {/* error line (no style changes elsewhere) */}
       {err && (
-        <div className="text-sm text-red-600 border border-red-300 rounded p-2">{err}</div>
+        <div className="text-sm text-red-600 border border-red-300 rounded p-2">
+          {err}
+        </div>
       )}
 
       <div className="flex border rounded-md overflow-hidden">
         <div className="w-1/3 p-6 bg-white border-r">
-          <Heading size="md" fontFamily="Roboto" mb={4}>Profile Details</Heading>
+          <Heading size="md" fontFamily="Roboto" mb={4}>
+            Profile Details
+          </Heading>
           <div className="flex flex-col gap-6 items-center">
             <div className="relative w-32 h-32 group">
               <img
@@ -216,7 +266,9 @@ const ManagerProfilePage: React.FC = () => {
         </div>
 
         <div className="w-2/3 p-6 bg-gray-50">
-          <Heading size="md" fontFamily="Roboto" mb={4}>Update Profile</Heading>
+          <Heading size="md" fontFamily="Roboto" mb={4}>
+            Update Profile
+          </Heading>
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <Text className="text-sm font-medium text-gray-700 flex items-center gap-1">
