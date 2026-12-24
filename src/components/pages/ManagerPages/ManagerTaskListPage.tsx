@@ -44,12 +44,11 @@ const ManagerTaskListPage = () => {
   useEffect(() => {
     let alive = true;
     const load = async () => {
-      if (!id) return;
       try {
         setLoading(true);
         const auth = getAuth();
         const res = await fetch(
-          `${import.meta.env.VITE_BASE_URL}/api/manager/tasks.php?action=list&project_id=${encodeURIComponent(id)}`,
+          `${import.meta.env.VITE_BASE_URL}/api/manager/tasks/task.php?action=list-all`,
           {
             method: 'GET',
             headers: {
@@ -89,7 +88,7 @@ const ManagerTaskListPage = () => {
     try {
       const auth = getAuth();
       const res = await fetch(
-        `${import.meta.env.VITE_BASE_URL}/api/manager/tasks.php?action=create`,
+        `${import.meta.env.VITE_BASE_URL}/api/manager/tasks/task.php?action=create`,
         {
           method: 'POST',
           headers: {
@@ -178,7 +177,6 @@ const ManagerTaskListPage = () => {
               >
                 <option value='TODO'>TODO</option>
                 <option value='In Progress'>In Progress</option>
-                <option value='Testing'>Testing</option>
                 <option value='Done'>Done</option>
               </select>
             </div>
