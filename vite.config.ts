@@ -3,11 +3,16 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react()],
+  base: "./", // ✅ ensures relative paths, important for Azure App Service
   resolve: {
-    // You can add alias here if needed
+    // add aliases if needed
+  },
+  server: {
+    port: 5173, // must stay in the backend's allowed origins (config/Cors.php)
+    strictPort: true,
   },
   build: {
-    outDir: "dist", // ✅ Ensure build output goes to "dist"
+    outDir: "dist", // ✅ matches your setup
     emptyOutDir: true,
   },
 });
